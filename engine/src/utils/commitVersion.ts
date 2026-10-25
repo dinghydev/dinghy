@@ -37,14 +37,13 @@ export const commitVersion = (projectRoot?: string) => {
       gitInfo('log -1 --format=%cd --date=format:%Y%m%d-%H%M%S')
     const shortCommit = () => gitInfo('rev-parse --short=8 HEAD')
     const commitDirty = () => {
-      try {
-        gitInfo('diff --quiet HEAD')
+      // unlike `diff --quiet HEAD`, status also lists untracked files
+      if (gitInfo('status --porcelain') === '') {
         return ''
-      } catch (_) {
-        return `-dirty-${
-          new Date().toISOString().split('.')[0].replace(/\W/g, '')
-        }`
       }
+      return `-dirty-${
+        new Date().toISOString().split('.')[0].replace(/\W/g, '')
+      }`
     }
 
     return `${
