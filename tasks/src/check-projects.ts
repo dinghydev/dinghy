@@ -63,7 +63,7 @@ if (import.meta.main) {
     ]
   ) {
     for (const cmd of ['check', 'fmt', 'lint', 'test']) {
-      if (cmd === 'test' && !['cli'].includes(project)) {
+      if (cmd === 'test' && !['cli', 'engine'].includes(project)) {
         continue
       }
       console.log(`::group:: Run: ${cmd} for ${project}`)
