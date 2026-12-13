@@ -19,6 +19,8 @@
 #   4. Resolve CLI and engine image
 #   5. Run the built CLI in the project
 #   6. Report project changes
+#   7. Save or compare the project's output folder (with --save-output or
+#      --compare-output)
 
 set -euo pipefail
 
@@ -30,18 +32,28 @@ engine_repo=dinghydev/dinghy
 
 usage() {
   cat <<'EOF'
-Usage: end-to-end-local-testing.sh [--skip-build] [--skip-checks] [--] [dinghy args...]
+Usage: end-to-end-local-testing.sh [options] [--] [dinghy args...]
 
 Run from the app home directory of the project to test. Builds the engine
 image and the CLI from this dinghy checkout, then runs `dinghy <args>` with
 that CLI in the current directory. Default args: info --engine-command
 
 Options:
-  --skip-build  Skip the build and use the CLI and engine version remembered
-                from the last run of this script that built
-  --skip-checks Do not run check-projects before the build. It takes a while
-                and formats code and regenerates docs in place.
-  --help        Show this help
+  --skip-build            Skip the build and use the CLI and engine version
+                          remembered from the last run of this script that
+                          built
+  --skip-checks           Do not run check-projects before the build. It takes
+                          a while and formats code and regenerates docs in
+                          place.
+  --save-output DIR       After the run, copy the project's output folder to
+                          DIR, replacing what is there
+  --compare-output DIR    After the run, compare the project's output folder
+                          with DIR (saved earlier with --save-output) and fail
+                          if they differ
+  --help                  Show this help
+
+Terraform working files (.terraform, .terraform.lock.hcl, tf.plan*) are left
+out when saving and comparing output, as render does not write them.
 
 Put -- before dinghy args that start with a dash, for example: -- -h
 
@@ -65,11 +77,19 @@ need() { command -v "$1" >/dev/null 2>&1 || die "$1 is required but not found"; 
 
 skip_build=false
 skip_checks=false
+save_output=""
+compare_output=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --help) usage; exit 0 ;;
     --skip-build) skip_build=true; shift ;;
     --skip-checks) skip_checks=true; shift ;;
+    --save-output)
+      [ $# -ge 2 ] || die "--save-output needs a folder"
+      save_output="$2"; shift 2 ;;
+    --compare-output)
+      [ $# -ge 2 ] || die "--compare-output needs a folder"
+      compare_output="$2"; shift 2 ;;
     --) shift; break ;;
     *) break ;;
   esac
@@ -105,6 +125,12 @@ esac
 need docker
 need jq
 docker info >/dev/null 2>&1 || die "docker daemon is not reachable"
+if [ -n "$save_output" ]; then
+  need rsync
+fi
+if [ -n "$compare_output" ]; then
+  [ -d "$compare_output" ] || die "$compare_output not found, save it first with --save-output"
+fi
 if [ "$skip_build" = false ]; then
   need deno
   need zip
@@ -153,8 +179,13 @@ fi
   die "could not determine the engine version"
 
 image="$engine_repo:engine-$version"
-docker image inspect "$image" >/dev/null 2>&1 ||
-  die "image $image not found locally, run without --skip-build"
+if ! docker image inspect "$image" >/dev/null 2>&1; then
+  # The build skips images that already exist in the registry (for example a
+  # commit that CI has released), so pull it in that case.
+  log "Image $image not found locally, pulling it"
+  docker pull "$image" >&2 ||
+    die "image $image not found locally or remotely, run without --skip-build"
+fi
 
 if [ "$skip_build" = false ]; then
   built_cli="$repo/build/cli/$target/dinghy"
@@ -186,6 +217,10 @@ export DINGHY_ENGINE_REPO="$engine_repo"
 export DINGHY_UPDATE_CHECK_SKIP=1
 export APP_HOME="$project"
 
+# Files in output/ newer than this marker were written by this run.
+run_marker="$(mktemp)"
+trap 'rm -f "$run_marker"' EXIT
+
 log "Running: dinghy ${dinghy_args[*]}"
 status=0
 "$dinghy_bin" "${dinghy_args[@]}" || status=$?
@@ -202,6 +237,41 @@ if [ "$in_git" = true ]; then
   else
     warn "project git status changed during the run:"
     diff <(printf '%s\n' "$before") <(printf '%s\n' "$after") >&2 || true
+  fi
+fi
+
+# ---------------------------------------------------------------------------
+# Stage 7: Save or compare the project's output folder (with --save-output or
+# --compare-output)
+# ---------------------------------------------------------------------------
+
+output_excludes=(.terraform .terraform.lock.hcl 'tf.plan*')
+
+if { [ -n "$save_output" ] || [ -n "$compare_output" ]; } && [ "$status" -ne 0 ]; then
+  warn "dinghy failed, so output/ is not saved or compared"
+  exit "$status"
+fi
+
+if [ -n "$save_output" ] || [ -n "$compare_output" ]; then
+  [ -d "$project/output" ] || die "$project/output not found"
+  if [ -z "$(find "$project/output" -type f -newer "$run_marker" -print -quit)" ]; then
+    die "dinghy wrote nothing to output/, so there is nothing new to save or compare"
+  fi
+fi
+
+if [ -n "$save_output" ]; then
+  mkdir -p "$save_output"
+  rsync -a --delete "${output_excludes[@]/#/--exclude=}" \
+    "$project/output/" "$save_output/"
+  log "Saved output to $save_output"
+fi
+
+if [ -n "$compare_output" ]; then
+  if diff -r "${output_excludes[@]/#/--exclude=}" "$compare_output" "$project/output" >&2; then
+    log "Output matches $compare_output"
+  else
+    warn "output differs from $compare_output"
+    status=1
   fi
 fi
 

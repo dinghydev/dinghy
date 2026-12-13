@@ -6,6 +6,7 @@ import { upgradeToVersion } from '../commands/upgrade.ts'
 import { dinghyHome } from '../shared/home.ts'
 import { execa } from 'execa'
 import { projectVersionRelease } from './projectVersions.ts'
+import { compareReleaseLines, releaseLineOf } from './releaseLines.ts'
 import { isCi } from './gitUtils.ts'
 const debug = Debug('updateCheck')
 
@@ -115,7 +116,16 @@ const performUpdateCheck = async (fetch = false, autoUpgrade: boolean) => {
     try {
       const version = await fetchLatestVersion()
       writeLatestVersion(version)
-      const latestVersion = version.latest
+      // The CLI takes updates from its own release line. A newer line (for
+      // example 0.2 for a 0.1 CLI) is announced but never installed by
+      // auto-upgrade.
+      const releaseBase = releaseLineOf(projectVersionRelease())
+      const newerLine = Boolean(version.latest) &&
+        compareReleaseLines(releaseLineOf(version.latest), releaseBase) > 0
+      // Without a key for this line, fall back to latest only when it is on
+      // this line, so a newer line is never offered as an update.
+      const latestVersion = version[releaseBase] ||
+        (newerLine ? projectVersionRelease() : version.latest)
       if (latestVersion !== projectVersionRelease()) {
         if (autoUpgrade) {
           console.log(`Performing auto-upgrade to ${latestVersion} ...`)
@@ -127,8 +137,20 @@ const performUpdateCheck = async (fetch = false, autoUpgrade: boolean) => {
               chalk.dim(projectVersionRelease())
             } → ${chalk.green(latestVersion)}`,
           )
-          console.log(`Run ${chalk.yellow('dinghy upgrade')} to install it`)
+          const upgradeCommand = newerLine
+            ? `dinghy upgrade --version ${releaseBase}`
+            : 'dinghy upgrade'
+          console.log(`Run ${chalk.yellow(upgradeCommand)} to install it`)
         }
+      }
+      if (newerLine) {
+        console.log(
+          `Dinghy ${
+            chalk.green(version.latest)
+          } is available on a newer release line. Run ${
+            chalk.yellow('dinghy upgrade')
+          } to move to it.`,
+        )
       }
       createUpdateCheckFile()
     } catch (error) {

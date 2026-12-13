@@ -1,6 +1,13 @@
 import { $ } from 'execa'
 import { walk } from 'jsr:@std/fs@1.0.15'
+import { rmSync } from 'node:fs'
+import { readFile, writeFile } from 'node:fs/promises'
 import { projectVersionRelease } from '../../cli/src/utils/projectVersions.ts'
+import {
+  mergeLatestVersions,
+  parseLatestVersions,
+  releaseLineOf,
+} from '../../cli/src/utils/releaseLines.ts'
 import { projectRoot } from '../../cli/src/utils/projectRoot.ts'
 
 const cliSrcFolder = `${projectRoot}/cli`
@@ -73,22 +80,51 @@ await fixedVersion(
   `${cliOutputFolder}/release/dinghy-${projectVersionRelease()}-install.sh`,
 )
 
+// More than one release line can be released at the same time (for example
+// a 0.1 fix after 0.2), so merge into what the bucket holds instead of
+// replacing it. "latest" and the root install.sh (which installs latest)
+// stay with the newest line. Read the bucket, not get.dinghy.dev, which is
+// cached.
+const latestVersionsTemplate = parseLatestVersions(
+  await readFile(`${distDownload}/latest-version.json`, 'utf8'),
+  'latest-version.json template',
+)
+const liveVersionsPath = `${s3DownloadPath}/latest-version.json`
+const readLiveVersions = async () =>
+  parseLatestVersions(
+    (await $`aws s3 cp ${liveVersionsPath} -`).stdout,
+    liveVersionsPath,
+  )
+const liveVersions = await readLiveVersions()
+const { ownsLatest } = mergeLatestVersions(
+  liveVersions,
+  latestVersionsTemplate,
+  projectVersionRelease(),
+)
+const releaseCommit = (await $`git rev-parse HEAD`).stdout.trim()
+
 console.log('Release files size:')
 await $({ stdio: 'inherit' })`du -sh ${cliOutputFolder}/release`
 
 console.log('Perform github release ...')
 const releaseTitle = `Release ${projectVersionRelease()}`
-const releaseNotes =
-  ` Full Changelog: https://github.com/dinghydev/dinghy/commits/v${projectVersionRelease()}
-
-## Install latest release
+const installLatestNotes = ownsLatest
+  ? `## Install latest release
 
 Run the following command to install the latest release:
 
 \`\`\`sh
 curl -fsSL https://get.dinghy.dev/install.sh | sh
 \`\`\`
+`
+  : `This is a release of the ${
+    releaseLineOf(projectVersionRelease())
+  } line. The latest release is ${liveVersions.latest}.
+`
+const releaseNotes =
+  ` Full Changelog: https://github.com/dinghydev/dinghy/commits/v${projectVersionRelease()}
 
+${installLatestNotes}
 ## Install this release
 
 \`\`\`sh
@@ -96,6 +132,8 @@ curl -fsSL https://get.dinghy.dev/install.sh | DINGHY_VERSION=${projectVersionRe
 \`\`\`
 `
 await $({ stdio: 'inherit' })`gh release create v${projectVersionRelease()} \
+  --target ${releaseCommit} \
+  --latest=${String(ownsLatest)} \
   --notes ${releaseNotes} \
   --title ${releaseTitle}`
 
@@ -117,5 +155,39 @@ console.log(
   `https://github.com/dinghydev/dinghy/releases/download/v${projectVersionRelease()}/dinghy-${projectVersionRelease()}-install.sh`,
 )
 
+// Read again just before the sync, so a release of another line that
+// finished while this one was uploading is kept.
+const syncLiveVersions = await readLiveVersions()
+const {
+  ownsLatest: syncOwnsLatest,
+  versions: publishedVersions,
+  skipped,
+} = mergeLatestVersions(
+  syncLiveVersions,
+  latestVersionsTemplate,
+  projectVersionRelease(),
+)
+await writeFile(
+  `${distDownload}/latest-version.json`,
+  JSON.stringify(publishedVersions, null, 2) + '\n',
+)
+console.log(`Live versions: ${JSON.stringify(syncLiveVersions)}`)
+console.log(`Publishing versions: ${JSON.stringify(publishedVersions)}`)
+if (skipped.length > 0) {
+  console.warn(
+    `Kept later releases of this line: ${skipped.join(', ')}`,
+  )
+}
+if (publishedVersions.latest !== projectVersionRelease()) {
+  console.log(
+    `latest is ${publishedVersions.latest}, keeping it and the root install.sh`,
+  )
+  rmSync(`${distDownload}/install.sh`)
+}
+if (syncOwnsLatest !== ownsLatest) {
+  console.warn(
+    `latest changed during the release to ${syncLiveVersions.latest}, the GitHub release Latest mark may be wrong`,
+  )
+}
 console.log('Syncing to get.dinghy.dev ...')
 await syncToS3Download(distDownload, '')

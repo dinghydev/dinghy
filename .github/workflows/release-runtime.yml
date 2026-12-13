@@ -1,13 +1,19 @@
 name: release-runtime
 
+# This is the deno branch, which releases the Deno based 0.1.x line. A
+# workflow_run trigger only runs the copy of this file on the default branch
+# (main) at main's latest commit, so this branch releases on push and runs the
+# verification checks first.
 on:
-  # push:
-  #   branches: [main]
+  push:
+    branches: [deno]
   workflow_dispatch:
-  workflow_run:
-    workflows: ["verification"]
-    types: [completed]
-    branches: [main]
+
+# One group name for release-runtime on main and deno, so releases of the
+# two lines never write latest-version.json at the same time.
+concurrency:
+  group: release-runtime
+  cancel-in-progress: false
 
 permissions:
   id-token: write # This is required for requesting the JWT
@@ -17,7 +23,7 @@ jobs:
   release-runtime:
     runs-on: ubuntu-latest
     # if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[release]')}}
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.ref == 'refs/heads/deno' }}
     steps:
       - uses: actions/checkout@v6
       # - name: Restore cached packages
@@ -32,6 +38,23 @@ jobs:
           deno-version: v2.8.1
           cache: true
       - uses: actions/setup-node@v6
+      - name: verification
+        run: |
+          cd tasks
+
+          echo "::group::Prepare Build"
+          deno task prepare-build
+          echo "::endgroup::"
+
+          deno task check-projects
+
+          # check-projects formats code and regenerates docs in place. A
+          # changed tree makes a -dirty version, which is never released.
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --porcelain
+            echo "::error::check-projects changed files, commit them first"
+            exit 1
+          fi
       - name: commit-rev-count
         run: |
           gh api graphql -f query='query CommitRevCount{
