@@ -15,7 +15,7 @@ navbar:
     src: /assets/img/logo.svg
     href: /
 footer:
-  copyright: 🛠️ with ❤️ from ☘️🇮🇪 ©️ YYYY <a href="https://dinghy.dev">dinghy.dev</a>
+  copyright: 🛠️ with ❤️ from ☘️🇮🇪 ©️ YYYY Static CDN Limited trading as <a href="https://dinghy.dev">Dinghy Labs</a>
 themeConfig:
   metadata:
     - name: keywords
