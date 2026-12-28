@@ -56,7 +56,7 @@ arrows, and a layout that looks like the source code looks: a Web App on the
 outside, a Cloud nested inside, two subnets stacked vertically, all the
 dependency edges drawn for you:
 
-![diagram with shape](https://dinghy.dev/assets/images/step-1-basic-shape-c9b1e22a858eff8d681e795840d4df3a.png)
+![diagram with shape](https://iac.dinghy.dev/assets/images/step-1-basic-shape-c9b1e22a858eff8d681e795840d4df3a.png)
 
 ## Named shapes for readability
 
@@ -109,7 +109,7 @@ const Client = (props: any) => (
 icons, ready to be dropped into a tree. The TSX still reads exactly the same —
 only the rendered output changes from generic shapes to AWS-flavored ones.
 
-![diagram with icon](https://dinghy.dev/assets/images/step-3-draw-io-6f144d5adbbe371adec748d14b51c93a.png)
+![diagram with icon](https://iac.dinghy.dev/assets/images/step-3-draw-io-6f144d5adbbe371adec748d14b51c93a.png)
 
 ## A new way to build draw.io diagrams
 
@@ -130,8 +130,8 @@ exactly where it is.
 ## Learn more
 
 - Follow the
-  [Diagram as Code get-started guide](https://dinghy.dev/guides/get-started/diagram-as-code)
+  [Diagram as Code get-started guide](https://iac.dinghy.dev/guides/get-started/diagram-as-code)
   to scaffold your first project and render your first `.drawio` file.
-- Browse the [example diagrams](https://dinghy.dev/examples/diagrams) to see
+- Browse the [example diagrams](https://iac.dinghy.dev/examples/diagrams) to see
   what real Dinghy diagrams look like — from a handful of shapes up to full AWS
   architectures.

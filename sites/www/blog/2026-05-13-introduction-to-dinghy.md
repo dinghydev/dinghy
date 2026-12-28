@@ -16,7 +16,7 @@ If you ship anything for a living — diagrams, infrastructure, docs, slide deck
 with its own toolchain, its own opinionated editor, and its own subtle ways to
 drift out of sync.
 
-[**Dinghy**](https://dinghy.dev) is an open-source toolchain that puts all of
+[**Dinghy**](https://iac.dinghy.dev) is an open-source toolchain that puts all of
 them under one roof. One CLI. One install. One consistent way to _describe_ what
 you want **as code** and let the tools deliver the final artwork.
 
@@ -92,4 +92,4 @@ as each post is published)_:
 curl -fsSL https://get.dinghy.dev/install.sh | sh
 ```
 
-Guides and examples are at [https://dinghy.dev](https://dinghy.dev).
+Guides and examples are at [https://iac.dinghy.dev](https://iac.dinghy.dev).

@@ -53,7 +53,7 @@ A real example, the one that makes this concrete:
 ```text
 /dinghy-slide
 create a slide deck about Dinghy,
-  use https://dinghy.dev/guides/get-started
+  use https://iac.dinghy.dev/guides/get-started
   and its sub pages as source material
 ```
 
@@ -85,4 +85,4 @@ If you have got this far in the series, thank you. The install is one command:
 curl -fsSL https://get.dinghy.dev/install.sh | sh
 ```
 
-Guides and examples are at [https://dinghy.dev](https://dinghy.dev).
+Guides and examples are at [https://iac.dinghy.dev](https://iac.dinghy.dev).

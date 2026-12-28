@@ -49,5 +49,5 @@ import an existing resource into the Terraform state when it is not already
 present.
 
 The import statement is generated only when the
-[--tf-generate-import option](https://dinghy.dev/references/commands/engine/render#options)
+[--tf-generate-import option](https://iac.dinghy.dev/references/commands/engine/render#options)
 is enabled during rendering.

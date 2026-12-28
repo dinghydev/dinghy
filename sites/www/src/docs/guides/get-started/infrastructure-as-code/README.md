@@ -126,7 +126,7 @@ are generated from official provider json data representation. There is one to
 one maping for AWS Provider elements e.g. Terraform resource
 [aws_s3_bucket](https://registry.terraform.io/providers/hashicorp/aws/6.22.0/docs/resources/s3_bucket)
 is available to use as
-[AwsS3Bucket](https://dinghy.dev/references/tf-aws/services/s3#awss3bucket):
+[AwsS3Bucket](https://iac.dinghy.dev/references/tf-aws/services/s3#awss3bucket):
 
 ```typescript
 import { AwsS3Bucket } from '@dinghy/tf-aws/serviceS3'

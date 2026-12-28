@@ -268,7 +268,7 @@ sections:
             - a:
                 text: Link
                 data-preview-link: true
-                href: https://dinghy.dev
+                href: https://iac.dinghy.dev
             - a:
                 text: Image
                 data-preview-image: https://picsum.photos/800/600

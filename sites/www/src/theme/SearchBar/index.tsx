@@ -57,7 +57,7 @@ function normaliseUrl(url: string) {
     }
   }
   if (url[0] === '/') {
-    url = `https://dinghy.dev${url}`
+    url = `https://iac.dinghy.dev${url}`
   }
   return url
 }

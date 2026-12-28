@@ -40,7 +40,7 @@ sections:
     markdown: |
       ```text
       create a slide deck about Dinghy, \
-        use https://dinghy.dev/guides/get-started \
+        use https://iac.dinghy.dev/guides/get-started \
         and its sub pages as source material
       ```
     p:

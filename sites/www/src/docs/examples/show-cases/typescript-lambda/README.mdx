@@ -102,7 +102,7 @@ curl -fsSL --create-dirs -o src/lambdas/api-gateway-handler.ts https://raw.githu
 
 ### Preview the actions
 
-Run [`dinghy tf diff`](https://dinghy.dev/references/commands/engine/tf/diff) to preview the Terraform actions that will be performed.
+Run [`dinghy tf diff`](https://iac.dinghy.dev/references/commands/engine/tf/diff) to preview the Terraform actions that will be performed.
 
 :::info
 
@@ -119,7 +119,7 @@ Sample Screenshot
 
 ### Apply the actions
 
-Run [`dinghy tf deploy`](https://dinghy.dev/references/commands/engine/tf/deploy) to apply the changes and provision your resources.
+Run [`dinghy tf deploy`](https://iac.dinghy.dev/references/commands/engine/tf/deploy) to apply the changes and provision your resources.
 
 ```sh
 dinghy tf deploy
@@ -130,7 +130,7 @@ Sample Screenshot
 
 ### Invoke the lambdas
 
-To test your newly deployed Lambda functions, use the [`dinghy aws`](https://dinghy.dev/references/commands/engine/aws) command.
+To test your newly deployed Lambda functions, use the [`dinghy aws`](https://iac.dinghy.dev/references/commands/engine/aws) command.
 
 ```sh
 dinghy aws lambda invoke --function-name alb-handler --region us-east-1 --cli-binary-format raw-in-base64-out --payload "{\"key\":\"value\"}" response.json
@@ -149,4 +149,4 @@ dinghy dc
 
 ### Destroy resources
 
-After experimenting, run [`dinghy tf destroy`](https://dinghy.dev/references/commands/engine/tf/destroy) to remove all resources created in the previous steps.
+After experimenting, run [`dinghy tf destroy`](https://iac.dinghy.dev/references/commands/engine/tf/destroy) to remove all resources created in the previous steps.

@@ -19,5 +19,5 @@ sections:
   - id: revealjs-features-demo
     a:
       text: RevealJS Features Slide
-      href: 'https://dinghy.dev/slides/revealjs-features-demo'
+      href: 'https://iac.dinghy.dev/slides/revealjs-features-demo'
       data-preview-link: true

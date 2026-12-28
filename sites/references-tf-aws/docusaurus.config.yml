@@ -1,5 +1,5 @@
 deploy:
-  s3Url: s3://dinghy-dev-site-www
+  s3Url: s3://dinghy-dev-site-iac
 volumes:
   - source: www/static
     target: /workspace/.dinghy/site/static
@@ -15,23 +15,23 @@ docs:
   editUrl: https://github.com/dinghydev/dinghy/blob/main/sites/references-tf-aws/
 navbar:
   logo:
-    href: https://dinghy.dev/
+    href: https://iac.dinghy.dev/
     target: _self
   items:
-    - href: https://dinghy.dev/guides
+    - href: https://iac.dinghy.dev/guides
       html: Guides
       target: _self
       position: left
-    - href: https://dinghy.dev/examples
+    - href: https://iac.dinghy.dev/examples
       html: Examples
       target: _self
       position: left
-    - href: https://dinghy.dev/references
+    - href: https://iac.dinghy.dev/references
       html: References
       target: _self
       className: navbar__link--active
       position: left
-    - href: https://dinghy.dev/community
+    - href: https://iac.dinghy.dev/community
       html: Community
       position: left
       target: _self

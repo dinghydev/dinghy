@@ -1,9 +1,9 @@
 deploy:
-  s3Url: s3://dinghy-dev-site-www
+  s3Url: s3://dinghy-dev-site-iac
   s3Region: eu-west-1
-title: dinghy.dev
+title: Dinghy
 tagline: Diagram and Infrastructure as Code with React
-url: https://dinghy.dev
+url: https://iac.dinghy.dev
 favicon: /assets/img/favicon.ico
 classic:
   gtag:

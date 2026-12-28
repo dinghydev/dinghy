@@ -101,7 +101,7 @@ cd ec2-servers
 
 ### Preview the actions
 
-Run [`dinghy tf diff`](https://dinghy.dev/references/commands/engine/tf/diff) to preview the Terraform actions that will be performed.
+Run [`dinghy tf diff`](https://iac.dinghy.dev/references/commands/engine/tf/diff) to preview the Terraform actions that will be performed.
 
 :::info
 
@@ -118,7 +118,7 @@ Sample Screenshot
 
 ### Apply the actions
 
-Run [`dinghy tf deploy`](https://dinghy.dev/references/commands/engine/tf/deploy) to apply the changes and provision your resources.
+Run [`dinghy tf deploy`](https://iac.dinghy.dev/references/commands/engine/tf/deploy) to apply the changes and provision your resources.
 
 ```sh
 dinghy tf deploy
@@ -131,8 +131,8 @@ Sample Screenshot
 
 Once your EC2 server(s) are ready, you can connect to them easily:
 
-- Run [`dinghy aws list`](https://dinghy.dev/references/commands/engine/aws/list) to see all EC2 instances.
-- Run [`dinghy aws connect`](https://dinghy.dev/references/commands/engine/aws/connect) to start an interactive connection to any instance, with no additional setup needed 🪄
+- Run [`dinghy aws list`](https://iac.dinghy.dev/references/commands/engine/aws/list) to see all EC2 instances.
+- Run [`dinghy aws connect`](https://iac.dinghy.dev/references/commands/engine/aws/connect) to start an interactive connection to any instance, with no additional setup needed 🪄
 
 ```sh
 dinghy aws connect
@@ -143,4 +143,4 @@ Sample Screenshot
 
 ### Destroy resources
 
-After experimenting, run [`dinghy tf destroy`](https://dinghy.dev/references/commands/engine/tf/destroy) to remove all resources created in the previous steps.
+After experimenting, run [`dinghy tf destroy`](https://iac.dinghy.dev/references/commands/engine/tf/destroy) to remove all resources created in the previous steps.

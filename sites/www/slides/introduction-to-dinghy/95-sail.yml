@@ -9,4 +9,4 @@ sections:
       text: '<span style="color:#34d399;">$</span> <span class="cmd">curl -fsSL https://get.dinghy.dev/install.sh | sh</span>'
       class: install-command
     p:
-      - "Guides &amp; examples  → <a href='https://dinghy.dev' target='_blank'>https://dinghy.dev</a>"
+      - "Guides &amp; examples  → <a href='https://iac.dinghy.dev' target='_blank'>https://iac.dinghy.dev</a>"

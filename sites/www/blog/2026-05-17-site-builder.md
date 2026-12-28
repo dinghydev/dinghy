@@ -83,7 +83,7 @@ If you have ever shipped a static site and discovered three months later that yo
 
 Dinghy's builders work the same way every time: opinionated defaults that match the 80% case, overrides for the rest, and a single CLI verb (`start`, `build`, `deploy`) for the lifecycle.
 
-The doc site you are reading right now (assuming you are reading on dinghy.dev) is built with this exact pipeline.
+The doc site you are reading right now (assuming you are reading on iac.dinghy.dev) is built with this exact pipeline.
 
 ---
 
